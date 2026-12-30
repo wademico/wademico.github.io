@@ -769,7 +769,7 @@
   var langMenu = document.getElementById("lang-menu");
   var langCurrent = document.getElementById("lang-current");
 
-  function applyLang(next){
+  function applyLang(next, manual){
     if (!I18N[next]) next = "zh";
     lang = next;
     var dict = I18N[lang];
@@ -794,7 +794,12 @@
       b.setAttribute("aria-checked", b.getAttribute("data-lang") === lang ? "true" : "false");
     });
     renderPrices();
-    try { localStorage.setItem("abin-lang", lang); } catch (e) {}
+    if (manual) {
+      try {
+        localStorage.setItem("abin-lang", lang);
+        localStorage.setItem("abin-lang-manual", "1");
+      } catch (e) {}
+    }
   }
 
   function closeMenu(){
@@ -810,7 +815,7 @@
   langMenu.addEventListener("click", function(ev){
     var b = ev.target.closest("[data-lang]");
     if (!b) return;
-    applyLang(b.getAttribute("data-lang"));
+    applyLang(b.getAttribute("data-lang"), true);
     closeMenu();
   });
   document.addEventListener("click", function(ev){
@@ -820,9 +825,36 @@
     if (ev.key === "Escape") closeMenu();
   });
 
-  var saved = null;
-  try { saved = localStorage.getItem("abin-lang"); } catch (e) {}
-  applyLang(saved || "zh");
+  function detectLang(){
+    var list = (navigator.languages && navigator.languages.length)
+      ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < list.length; i++) {
+      var tag = String(list[i] || "").toLowerCase();
+      if (!tag) continue;
+      if (tag.indexOf("zh") === 0) {
+        if (/(^|-)(tw|hk|mo|hant)(-|$)/.test(tag)) return "zh";
+        return "hans"; // zh-CN / zh-SG / zh-Hans / bare zh
+      }
+      var base = tag.split("-")[0];
+      if (base === "in") base = "id"; // legacy Indonesian code
+      if (["en","vi","ja","ko","th","id","ms","es"].indexOf(base) !== -1) return base;
+    }
+    return "zh";
+  }
+
+  var saved = null, manual = null;
+  try {
+    saved = localStorage.getItem("abin-lang");
+    manual = localStorage.getItem("abin-lang-manual");
+  } catch (e) {}
+  // Manual choice wins. A saved non-zh value from the old version also
+  // counts as manual (old code auto-saved the zh default on first visit,
+  // so a saved "zh" without the manual flag is not a real choice).
+  if (saved && I18N[saved] && (manual || saved !== "zh")) {
+    applyLang(saved);
+  } else {
+    applyLang(detectLang());
+  }
 })();
 </script>
 </body>
