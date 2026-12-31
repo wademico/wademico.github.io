@@ -526,6 +526,7 @@ footer a{color:#8a5a2b;font-weight:800;text-decoration:none;margin:0 10px}
 <article class="card" data-cat="aidrama" data-town="" data-rating="0" data-reviews="0" data-score="0.000" data-search="八五養娃興家兩相宜   🤖 AI劇"><a class="cardimg" href="r/r-92db372406.html"><img decoding="async" src="img/thumb/watercolor-dessert.webp" alt="八五養娃興家兩相宜水彩示意圖" loading="lazy" onerror="this.onerror=null;this.src='img/thumb/watercolor-food.webp'"><span class="badge">🤖 AI劇</span></a><div class="cardbody"><h2>八五養娃興家兩相宜</h2><div class="meta">🤖 AI劇</div><a class="map" href="r/r-92db372406.html">看店家詳細頁 →</a> <a class="map" href="https://hongguoduanju.com/rank/hot-ai-drama" target="_blank" rel="noopener">Google地圖導航 →</a></div></article>
 <article class="card" data-cat="aidrama" data-town="" data-rating="0" data-reviews="0" data-score="0.000" data-search="錦年歲月，恰逢良人   🤖 AI劇"><a class="cardimg" href="r/r-4c61147c68.html"><img decoding="async" src="img/thumb/watercolor-dessert.webp" alt="錦年歲月，恰逢良人水彩示意圖" loading="lazy" onerror="this.onerror=null;this.src='img/thumb/watercolor-food.webp'"><span class="badge">🤖 AI劇</span></a><div class="cardbody"><h2>錦年歲月，恰逢良人</h2><div class="meta">🤖 AI劇</div><a class="map" href="r/r-4c61147c68.html">看店家詳細頁 →</a> <a class="map" href="https://hongguoduanju.com/rank/hot-ai-drama" target="_blank" rel="noopener">Google地圖導航 →</a></div></article>
 </main>
+<div id="more" class="note" style="text-align:center;padding:18px"></div>
 <section class="block"><h2>依地區找美食</h2><p><a href="luodong-food.html">羅東美食</a>・<a href="yilan-city-food.html">宜蘭市美食</a>・<a href="jiaoxi-food.html">礁溪美食</a>・<a href="dongshan-food.html">冬山美食</a>・<a href="wujie-food.html">五結美食</a>・<a href="toucheng-food.html">頭城美食</a>・<a href="suao-food.html">蘇澳美食</a></p>
 <h2>依想吃的找</h2><p><a href="yilan-steak-bbq.html">牛排燒肉</a>・<a href="yilan-seafood.html">海鮮熱炒</a>・<a href="yilan-family-restaurant.html">合菜聚餐</a>・<a href="yilan-breakfast.html">早餐早午餐</a>・<a href="yilan-dessert.html">甜點冰品</a>・<a href="yilan-snacks.html">在地小吃</a>・<a href="yilan-late-night.html">羅東宵夜</a>・<a href="yilan-attractions.html">宜蘭景點</a>・<a href="yilan-travel-guide.html">宜蘭旅遊指南</a>・<a href="after-massage-food.html">按摩完去哪裡吃</a></p></section>
 <section class="block">
@@ -543,19 +544,26 @@ footer a{color:#8a5a2b;font-weight:800;text-decoration:none;margin:0 10px}
 <footer><a href="./">🏠 羅東美食首頁</a><a href="massage.html">💆 阿彬師傅按摩</a><a href="recommend.html">宜蘭美食景點總整理</a><a href="https://line.me/R/ti/p/@816dsjny">LINE預約按摩</a></footer>
 <script>
 let cat='all';
+const PAGE=30;let shown=PAGE,filtered=[];
 const list=document.getElementById('list'),cards=[...list.querySelectorAll('.card')];
+const randomOrder=[...cards].sort(()=>Math.random()-0.5);
 document.querySelectorAll('#chips .chip').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;
  document.querySelectorAll('#chips .chip').forEach(c=>c.classList.toggle('on',c===b));render()});
+function apply(){
+ filtered.forEach((c,i)=>c.style.display=i<shown?'':'none');
+ document.getElementById('count').textContent='共 '+filtered.length+' 筆・已顯示 '+Math.min(shown,filtered.length)+' 筆';
+ const m=document.getElementById('more');if(m)m.textContent=filtered.length>shown?'滑到底載入更多…':(filtered.length?'已顯示全部':'');
+}
 function render(){
  const q=document.getElementById('q').value.trim(),town=document.getElementById('town').value,sort=document.getElementById('sort').value;
- let n=0;
- const sorted=sort==='random'?[...cards].sort(()=>Math.random()-0.5):[...cards].sort((a,b)=>sort==='rating'?b.dataset.rating-a.dataset.rating:sort==='reviews'?b.dataset.reviews-a.dataset.reviews:b.dataset.score-a.dataset.score);
- sorted.forEach(c=>{
-  const ok=(cat==='all'||c.dataset.cat===cat)&&(!town||c.dataset.town===town)&&(!q||c.dataset.search.includes(q));
-  c.style.display=ok?'':'none'; if(ok)n++; list.appendChild(c);
- });
- document.getElementById('count').textContent='共 '+n+' 筆';
- let e=document.getElementById('empty'); if(!e){e=document.createElement('p');e.id='empty';e.className='note';list.after(e);} e.textContent=n?'':'找不到符合的店家，換個關鍵字或清除篩選試試。';
+ const sorted=sort==='random'?randomOrder:[...cards].sort((a,b)=>sort==='rating'?b.dataset.rating-a.dataset.rating:sort==='reviews'?b.dataset.reviews-a.dataset.reviews:b.dataset.score-a.dataset.score);
+ filtered=sorted.filter(c=>(cat==='all'||c.dataset.cat===cat)&&(!town||c.dataset.town===town)&&(!q||c.dataset.search.includes(q)));
+ shown=PAGE;
+ sorted.forEach(c=>{c.style.display='none';list.appendChild(c);});
+ apply();
+ let e=document.getElementById('empty'); if(!e){e=document.createElement('p');e.id='empty';e.className='note';list.after(e);} e.textContent=filtered.length?'':'找不到符合的店家，換個關鍵字或清除篩選試試。';
 }
+const sentinel=document.getElementById('more');
+if(sentinel&&'IntersectionObserver' in window){new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&shown<filtered.length){shown+=PAGE;apply();}},{rootMargin:'600px'}).observe(sentinel);}
 ['q','town','sort'].forEach(id=>document.getElementById(id).addEventListener('input',render));render();
 </script></body></html>
