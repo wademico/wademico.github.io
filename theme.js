@@ -1,0 +1,2 @@
+(function(){var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;
+document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('button');b.id='themeToggle';b.textContent=t==='dark'?'☀️ 日間':'🌙 夜間';b.onclick=function(){t=t==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('theme',t);b.textContent=t==='dark'?'☀️ 日間':'🌙 夜間'};document.body.appendChild(b)})})();
