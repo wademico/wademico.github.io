@@ -551,6 +551,7 @@ function render(){
   c.style.display=ok?'':'none'; if(ok)n++; list.appendChild(c);
  });
  document.getElementById('count').textContent='共 '+n+' 筆';
+ let e=document.getElementById('empty'); if(!e){e=document.createElement('p');e.id='empty';e.className='note';list.after(e);} e.textContent=n?'':'找不到符合的店家，換個關鍵字或清除篩選試試。';
 }
-['q','town','sort'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+['q','town','sort'].forEach(id=>document.getElementById(id).addEventListener('input',render));render();
 </script></body></html>
