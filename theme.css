@@ -8,3 +8,10 @@ h1,h2,h3{color:var(--text-primary)!important}
 img{filter:none!important}
 #themeToggle{position:fixed;top:12px;right:12px;z-index:9999;background:var(--accent-primary);color:var(--accent-text);border:0;border-radius:999px;padding:10px 16px;font-size:16px;cursor:pointer}
 html[data-theme="dark"] [style*="background:#fff7e8"],html[data-theme="dark"] [style*="background:#fff;"]{background:var(--bg-card)!important;color:var(--text-primary)!important;border-color:var(--border-color)!important}
+/* 菜單表：無外送價不顯示外送欄（產生器控制欄位）；手機不溢出 */
+table.menu{width:100%;border-collapse:collapse}
+table.menu th,table.menu td{padding:6px 4px;border-bottom:1px solid var(--border-color);vertical-align:top}
+table.menu th:first-child{text-align:left}
+table.menu td:first-child{width:auto;white-space:normal;word-break:break-word;overflow-wrap:anywhere;font-weight:600}
+table.menu th:not(:first-child),table.menu td:not(:first-child){text-align:right;white-space:nowrap;width:1%}
+.note{overflow-wrap:anywhere}
